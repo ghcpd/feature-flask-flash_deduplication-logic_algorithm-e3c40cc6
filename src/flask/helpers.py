@@ -365,9 +365,7 @@ def flash(message: str, category: str = "message") -> None:
     # always in sync with the session object, which is not true for session
     # implementations that use external storage for keeping their keys/values.
     flashes = session.get("_flashes", [])
-    # Suppress duplicate messages to prevent repeated notifications.
-    if message not in {msg for _, msg in flashes}:
-        flashes.append((category, message))
+    flashes.append((category, message))
     session["_flashes"] = flashes
     app = current_app._get_current_object()
     message_flashed.send(
