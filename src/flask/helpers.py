@@ -340,8 +340,8 @@ def flash(message: str, category: str = "message") -> None:
     flashed message from the session and to display it to the user,
     the template has to call :func:`get_flashed_messages`.
 
-    Duplicate messages (same text) within a single request are
-    automatically suppressed so users do not see repeated notifications
+    Duplicate messages (same text and category) within a single request
+    are automatically suppressed so users do not see repeated notifications
     from double-submissions or redundant calls.
 
     .. versionchanged:: 3.2
@@ -366,7 +366,7 @@ def flash(message: str, category: str = "message") -> None:
     # implementations that use external storage for keeping their keys/values.
     flashes = session.get("_flashes", [])
     # Suppress duplicate messages to prevent repeated notifications.
-    if message not in {msg for _, msg in flashes}:
+    if (category, message) not in set(flashes):
         flashes.append((category, message))
     session["_flashes"] = flashes
     app = current_app._get_current_object()
