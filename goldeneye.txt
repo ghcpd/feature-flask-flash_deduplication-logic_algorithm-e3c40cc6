@@ -1,0 +1,949 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6ad98ae0-e68d-4659-af75-06fa9f59b8a0`  
+> - **Started:** 4/20/2026, 7:02:11 AM  
+> - **Duration:** 1m 26s  
+> - **Exported:** 4/20/2026, 7:03:37 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_395dcf86.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_395dcf86.txt.**
+
+/tmp/prompt_395dcf86.txt
+
+<details>
+<summary>59 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo  (read & edit files here)
+8. - Docker container: bugbash-bdb1a187  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Flash messages being silently dropped after upgrading to latest Flask
+12. 
+13. Hi,
+14. 
+15. I just upgraded Flask to the latest development version and I'm seeing some really weird behavior with flash messages. Some of my flash messages are just disappearing — they never show up on the page.
+16. 
+17. I have a form where I validate user input and I flash different types of notifications. For example, I might flash a generic info message and also an error message to the user in the same request. The thing is, if both messages happen to have the same text (like "Please check your input"), only the first one shows up. The second one just vanishes.
+18. 
+19. This is really problematic because in my app I use the category system to style messages differently — errors show in red, warnings in yellow, etc. So even though the text might be the same, they're visually distinct and carry different meaning. Before the upgrade, both would appear. Now only one does.
+20. 
+21. I first noticed this in production when users complained they weren't seeing error banners after form submissions. I thought it was a caching issue or maybe something with my session backend (I'm using the default cookie-based sessions), so I spent a while debugging that. Eventually I narrowed it down to the Flask upgrade.
+22. 
+23. My setup:
+24. - Python 3.10
+25. - Flask latest dev
+26. - Default session configuration
+27. - Standard Jinja2 templates using get_flashed_messages(with_categories=True)
+28. 
+29. The weird thing is if the messages have different text, everything works fine. It only happens when two messages share the same text but have different categories. I'm guessing maybe something changed in the session serialization or there's some new deduplication happening that doesn't account for categories?
+30. 
+31. This is blocking our deployment. Any help appreciated.
+32. 
+33. ## Setup (if needed)
+34. ```bash
+35. docker exec bugbash-bdb1a187 bash -c "cd /repo && pip install -e ."
+36. ```
+37. 
+38. ## Testing
+39. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo are immediately visible
+40. in the container. No sync step is needed.
+41. ```bash
+42. docker exec bugbash-bdb1a187 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+43. ```
+44. 
+45. ## Workflow
+46. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo.
+47.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+48. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+49. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo.
+50. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+51.    docker exec bugbash-bdb1a187 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs"
+52. 5. **Iterate** until all tests pass.
+53. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo && git diff` to output the final patch.
+54. 
+55. IMPORTANT:
+56. - Only modify files necessary to fix the bug.
+57. - Do NOT refactor or change unrelated code.
+58. - Ensure ALL existing tests still pass.
+59.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `bash`
+
+**Check worktree status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### 💬 Copilot
+
+I found the likely surface area and am tracing the flash/session path now.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def flash|def get_flashed_messages|_flashes|flash\\(",
+  "path": "/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/ctx.py:322:        self._flashes: list[tuple[str, str]] | None = None
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:285:        flash(message, message_category)
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:338:def flash(message: str, category: str = "message") -> None:
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:362:    #     session.setdefault('_flashes', []).append((category, message))
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:367:    flashes = session.get("_flashes", [])
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:371:    session["_flashes"] = flashes
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:381:def get_flashed_messages(
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:412:    flashes = app_ctx._flashes
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:414:        flashes = session.pop("_flashes") if "_flashes" in session else []
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:415:        app_ctx._flashes = flashes
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo**
+
+"src/flask/**/*.py" in /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo
+
+<details>
+<summary>24 matches</summary>
+
+```
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/json/__init__.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/json/tag.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/json/provider.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/app.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/testing.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/views.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/__main__.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/__init__.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/cli.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/sessions.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/templating.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/ctx.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/sansio/app.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/sansio/scaffold.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/sansio/blueprints.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/signals.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/config.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/logging.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/typing.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/blueprints.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/globals.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/debughelpers.py
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/wrappers.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py.**
+
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py (lines 320-430)
+
+<details>
+<summary>111 lines</summary>
+
+```
+320. 
+321.     .. sourcecode:: html+jinja
+322. 
+323.        {% macro hello(name) %}Hello {{ name }}!{% endmacro %}
+324. 
+325.     You can access this from Python code like this::
+326. 
+327.         hello = get_template_attribute('_cider.html', 'hello')
+328.         return hello('World')
+329. 
+330.     .. versionadded:: 0.2
+331. 
+332.     :param template_name: the name of the template
+333.     :param attribute: the name of the variable of macro to access
+334.     """
+335.     return getattr(current_app.jinja_env.get_template(template_name).module, attribute)
+336. 
+337. 
+338. def flash(message: str, category: str = "message") -> None:
+339.     """Flashes a message to the next request.  In order to remove the
+340.     flashed message from the session and to display it to the user,
+341.     the template has to call :func:`get_flashed_messages`.
+342. 
+343.     Duplicate messages (same text) within a single request are
+344.     automatically suppressed so users do not see repeated notifications
+345.     from double-submissions or redundant calls.
+346. 
+347.     .. versionchanged:: 3.2
+348.        Duplicate messages are now suppressed.
+349. 
+350.     .. versionchanged:: 0.3
+351.        `category` parameter added.
+352. 
+353.     :param message: the message to be flashed.
+354.     :param category: the category for the message.  The following values
+355.                      are recommended: ``'message'`` for any kind of message,
+356.                      ``'error'`` for errors, ``'info'`` for information
+357.                      messages and ``'warning'`` for warnings.  However any
+358.                      kind of string can be used as category.
+359.     """
+360.     # Original implementation:
+361.     #
+362.     #     session.setdefault('_flashes', []).append((category, message))
+363.     #
+364.     # This assumed that changes made to mutable structures in the session are
+365.     # always in sync with the session object, which is not true for session
+366.     # implementations that use external storage for keeping their keys/values.
+367.     flashes = session.get("_flashes", [])
+368.     # Suppress duplicate messages to prevent repeated notifications.
+369.     if message not in {msg for _, msg in flashes}:
+370.         flashes.append((category, message))
+371.     session["_flashes"] = flashes
+372.     app = current_app._get_current_object()
+373.     message_flashed.send(
+374.         app,
+375.         _async_wrapper=app.ensure_sync,
+376.         message=message,
+377.         category=category,
+378.     )
+379. 
+380. 
+381. def get_flashed_messages(
+382.     with_categories: bool = False, category_filter: t.Iterable[str] = ()
+383. ) -> list[str] | list[tuple[str, str]]:
+384.     """Pulls all flashed messages from the session and returns them.
+385.     Further calls in the same request to the function will return
+386.     the same messages.  By default just the messages are returned,
+387.     but when `with_categories` is set to ``True``, the return value will
+388.     be a list of tuples in the form ``(category, message)`` instead.
+389. 
+390.     Filter the flashed messages to one or more categories by providing those
+391.     categories in `category_filter`.  This allows rendering categories in
+392.     separate html blocks.  The `with_categories` and `category_filter`
+393.     arguments are distinct:
+394. 
+395.     * `with_categories` controls whether categories are returned with message
+396.       text (``True`` gives a tuple, where ``False`` gives just the message text).
+397.     * `category_filter` filters the messages down to only those matching the
+398.       provided categories.
+399. 
+400.     See :doc:`/patterns/flashing` for examples.
+401. 
+402.     .. versionchanged:: 0.3
+403.        `with_categories` parameter added.
+404. 
+405.     .. versionchanged:: 0.9
+406.         `category_filter` parameter added.
+407. 
+408.     :param with_categories: set to ``True`` to also receive categories.
+409.     :param category_filter: filter of categories to limit return values.  Only
+410.                             categories in the list will be returned.
+411.     """
+412.     flashes = app_ctx._flashes
+413.     if flashes is None:
+414.         flashes = session.pop("_flashes") if "_flashes" in session else []
+415.         app_ctx._flashes = flashes
+416.     if category_filter:
+417.         flashes = list(filter(lambda f: f[0] in category_filter, flashes))
+418.     if not with_categories:
+419.         return [x[1] for x in flashes]
+420.     return flashes
+421. 
+422. 
+423. def _prepare_send_file_kwargs(**kwargs: t.Any) -> dict[str, t.Any]:
+424.     ctx = app_ctx._get_current_object()
+425. 
+426.     if kwargs.get("max_age") is None:
+427.         kwargs["max_age"] = ctx.app.get_send_file_max_age
+428. 
+429.     kwargs.update(
+430.         environ=ctx.request.environ,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/sessions.py.**
+
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/sessions.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import collections.abc as c
+4. import hashlib
+5. import typing as t
+6. from collections.abc import MutableMapping
+7. from datetime import datetime
+8. from datetime import timezone
+9. 
+10. from itsdangerous import BadSignature
+11. from itsdangerous import URLSafeTimedSerializer
+12. from werkzeug.datastructures import CallbackDict
+13. 
+14. from .json.tag import TaggedJSONSerializer
+15. 
+16. if t.TYPE_CHECKING:  # pragma: no cover
+17.     import typing_extensions as te
+18. 
+19.     from .app import Flask
+20.     from .wrappers import Request
+21.     from .wrappers import Response
+22. 
+23. 
+24. class SessionMixin(MutableMapping[str, t.Any]):
+25.     """Expands a basic dictionary with session attributes."""
+26. 
+27.     @property
+28.     def permanent(self) -> bool:
+29.         """This reflects the ``'_permanent'`` key in the dict."""
+30.         return self.get("_permanent", False)  # type: ignore[no-any-return]
+31. 
+32.     @permanent.setter
+33.     def permanent(self, value: bool) -> None:
+34.         self["_permanent"] = bool(value)
+35. 
+36.     #: Some implementations can detect whether a session is newly
+37.     #: created, but that is not guaranteed. Use with caution. The mixin
+38.     # default is hard-coded ``False``.
+39.     new = False
+40. 
+41.     #: Some implementations can detect changes to the session and set
+42.     #: this when that happens. The mixin default is hard coded to
+43.     #: ``True``.
+44.     modified = True
+45. 
+46.     accessed = False
+47.     """Indicates if the session was accessed, even if it was not modified. This
+48.     is set when the session object is accessed through the request context,
+49.     including the global :data:`.session` proxy. A ``Vary: cookie`` header will
+50.     be added if this is ``True``.
+51. 
+52.     .. versionchanged:: 3.1.3
+53.         This is tracked by the request context.
+54.     """
+55. 
+56. 
+57. class SecureCookieSession(CallbackDict[str, t.Any], SessionMixin):
+58.     """Base class for sessions based on signed cookies.
+59. 
+60.     This session backend will set the :attr:`modified` and
+61.     :attr:`accessed` attributes. It cannot reliably track whether a
+62.     session is new (vs. empty), so :attr:`new` remains hard coded to
+63.     ``False``.
+64.     """
+65. 
+66.     #: When data is changed, this is set to ``True``. Only the session
+67.     #: dictionary itself is tracked; if the session contains mutable
+68.     #: data (for example a nested dict) then this must be set to
+69.     #: ``True`` manually when modifying that data. The session cookie
+70.     #: will only be written to the response if this is ``True``.
+71.     modified = False
+72. 
+73.     def __init__(
+74.         self,
+75.         initial: c.Mapping[str, t.Any] | None = None,
+76.     ) -> None:
+77.         def on_update(self: te.Self) -> None:
+78.             self.modified = True
+79. 
+80.         super().__init__(initial, on_update)
+81. 
+82. 
+83. class NullSession(SecureCookieSession):
+84.     """Class used to generate nicer error messages if sessions are not
+85.     available.  Will still allow read-only access to the empty session
+86.     but fail on setting.
+87.     """
+88. 
+89.     def _fail(self, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:
+90.         raise RuntimeError(
+91.             "The session is unavailable because no secret "
+92.             "key was set.  Set the secret_key on the "
+93.             "application to something unique and secret."
+94.         )
+95. 
+96.     __setitem__ = __delitem__ = clear = pop = popitem = update = setdefault = _fail
+97.     del _fail
+98. 
+99. 
+100. class SessionInterface:
+101.     """The basic interface you have to implement in order to replace the
+102.     default session interface which uses werkzeug's securecookie
+103.     implementation.  The only methods you have to implement are
+104.     :meth:`open_session` and :meth:`save_session`, the others have
+105.     useful defaults which you don't need to change.
+106. 
+107.     The session object returned by the :meth:`open_session` method has to
+108.     provide a dictionary like interface plus the properties and methods
+109.     from the :class:`SessionMixin`.  We recommend just subclassing a dict
+110.     and adding that mixin::
+111. 
+112.         class Session(dict, SessionMixin):
+113.             pass
+114. 
+115.     If :meth:`open_session` returns ``None`` Flask will call into
+116.     :meth:`make_null_session` to create a session that acts as replacement
+117.     if the session support cannot work because some requirement is not
+118.     fulfilled.  The default :class:`NullSession` class that is created
+119.     will complain that the secret key was not set.
+120. 
+121.     To replace the session interface on an application all you have to do
+122.     is to assign :attr:`flask.Flask.session_interface`::
+123. 
+124.         app = Flask(__name__)
+125.         app.session_interface = MySessionInterface()
+126. 
+127.     Multiple requests with the same session may be sent and handled
+128.     concurrently. When implementing a new session interface, consider
+129.     whether reads or writes to the backing store must be synchronized.
+130.     There is no guarantee on the order in which the session for each
+131.     request is opened or saved, it will occur in the order that requests
+132.     begin and end processing.
+133. 
+134.     .. versionadded:: 0.8
+135.     """
+136. 
+137.     #: :meth:`make_null_session` will look here for the class that should
+138.     #: be created when a null session is requested.  Likewise the
+139.     #: :meth:`is_null_session` method will perform a typecheck against
+140.     #: this type.
+141.     null_session_class = NullSession
+142. 
+143.     #: A flag that indicates if the session interface is pickle based.
+144.     #: This can be used by Flask extensions to make a decision in regards
+145.     #: to how to deal with the session object.
+146.     #:
+147.     #: .. versionadded:: 0.10
+148.     pickle_based = False
+149. 
+150.     def make_null_session(self, app: Flask) -> NullSession:
+151.         """Creates a null session which acts as a replacement object if the
+152.         real session support could not be loaded due to a configuration
+153.         error.  This mainly aids the user experience because the job of the
+154.         null session is to still support lookup without complaining but
+155.         modifications are answered with a helpful error message of what
+156.         failed.
+157. 
+158.         This creates an instance of :attr:`null_session_class` by default.
+159.         """
+160.         return self.null_session_class()
+161. 
+162.     def is_null_session(self, obj: object) -> bool:
+163.         """Checks if a given object is a null session.  Null sessions are
+164.         not asked to be saved.
+165. 
+166.         This checks if the object is an instance of :attr:`null_session_class`
+167.         by default.
+168.         """
+169.         return isinstance(obj, self.null_session_class)
+170. 
+171.     def get_cookie_name(self, app: Flask) -> str:
+172.         """The name of the session cookie. Uses``app.config["SESSION_COOKIE_NAME"]``."""
+173.         return app.config["SESSION_COOKIE_NAME"]  # type: ignore[no-any-return]
+174. 
+175.     def get_cookie_domain(self, app: Flask) -> str | None:
+176.         """The value of the ``Domain`` parameter on the session cookie. If not set,
+177.         browsers will only send the cookie to the exact domain it was set from.
+178.         Otherwise, they will send it to any subdomain of the given value as well.
+179. 
+180.         Uses the :data:`SESSION_COOKIE_DOMAIN` config.
+181. 
+182.         .. versionchanged:: 2.3
+183.             Not set by default, does not fall back to ``SERVER_NAME``.
+184.         """
+185.         return app.config["SESSION_COOKIE_DOMAIN"]  # type: ignore[no-any-return]
+186. 
+187.     def get_cookie_path(self, app: Flask) -> str:
+188.         """Returns the path for which the cookie should be valid.  The
+189.         default implementation uses the value from the ``SESSION_COOKIE_PATH``
+190.         config var if it's set, and falls back to ``APPLICATION_ROOT`` or
+191.         uses ``/`` if it's ``None``.
+192.         """
+193.         return app.config["SESSION_COOKIE_PATH"] or app.config["APPLICATION_ROOT"]  # type: ignore[no-any-return]
+194. 
+195.     def get_cookie_httponly(self, app: Flask) -> bool:
+196.         """Returns True if the session cookie should be httponly.  This
+197.         currently just returns the value of the ``SESSION_COOKIE_HTTPONLY``
+198.         config var.
+199.         """
+200.         return app.config["SESSION_COOKIE_HTTPONLY"]  # type: ignore[no-any-return]
+201. 
+202.     def get_cookie_secure(self, app: Flask) -> bool:
+203.         """Returns True if the cookie should be secure.  This currently
+204.         just returns the value of the ``SESSION_COOKIE_SECURE`` setting.
+205.         """
+206.         return app.config["SESSION_COOKIE_SECURE"]  # type: ignore[no-any-return]
+207. 
+208.     def get_cookie_samesite(self, app: Flask) -> str | None:
+209.         """Return ``'Strict'`` or ``'Lax'`` if the cookie should use the
+210.         ``SameSite`` attribute. This currently just returns the value of
+211.         the :data:`SESSION_COOKIE_SAMESITE` setting.
+212.         """
+213.         return app.config["SESSION_COOKIE_SAMESITE"]  # type: ignore[no-any-return]
+214. 
+215.     def get_cookie_partitioned(self, app: Flask) -> bool:
+216.         """Returns True if the cookie should be partitioned. By default, uses
+217.         the value of :data:`SESSION_COOKIE_PARTITIONED`.
+218. 
+219.         .. versionadded:: 3.1
+220.         """
+221.         return app.config["SESSION_COOKIE_PARTITIONED"]  # type: ignore[no-any-return]
+222. 
+223.     def get_expiration_time(self, app: Flask, session: SessionMixin) -> datetime | None:
+224.         """A helper method that returns an expiration date for the session
+225.         or ``None`` if the session is linked to the browser session.  The
+226.         default implementation returns now + the permanent session
+227.         lifetime configured on the application.
+228.         """
+229.         if session.permanent:
+230.             return datetime.now(timezone.utc) + app.permanent_session_lifetime
+231.         return None
+232. 
+233.     def should_set_cookie(self, app: Flask, session: SessionMixin) -> bool:
+234.         """Used by session backends to determine if a ``Set-Cookie`` header
+235.         should be set for this session cookie for this response. If the session
+236.         has been modified, the cookie is set. If the session is permanent and
+237.         the ``SESSION_REFRESH_EACH_REQUEST`` config is true, the cookie is
+238.         always set.
+239. 
+240.         This check is usually skipped if the session was deleted.
+241. 
+242.         .. versionadded:: 0.11
+243.         """
+244. 
+245.         return session.modified or (
+246.             session.permanent and app.config["SESSION_REFRESH_EACH_REQUEST"]
+247.         )
+248. 
+249.     def open_session(self, app: Flask, request: Request) -> SessionMixin | None:
+250.         """This is called at the beginning of each request, after
+251.         pushing the request context, before matching the URL.
+252. 
+253.         This must return an object which implements a dictionary-like
+254.         interface as well as the :class:`SessionMixin` interface.
+255. 
+256.         This will return ``None`` to indicate that loading failed in
+257.         some way that is not immediately an error. The request
+258.         context will fall back to using :meth:`make_null_session`
+259.         in this case.
+260.         """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the regression point; I’m validating the behavior before patching it.
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `bash`
+
+**Run flashing regression test**
+
+$ docker exec bugbash-bdb1a187 bash -lc 'cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs'
+
+<details>
+<summary>107 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_basic.py::test_extended_flashing FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_extended_flashing ____________________________
+
+app = <Flask 'flask_test'>
+
+    def test_extended_flashing(app):
+        # Be sure app.testing=True below, else tests can fail silently.
+        #
+        # Specifically, if app.testing is not set to True, the AssertionErrors
+        # in the view functions will cause a 500 response to the test client
+        # instead of propagating exceptions.
+    
+        @app.route("/")
+        def index():
+            flask.flash("Hello World")
+            flask.flash("Hello World", "error")
+            flask.flash(Markup("<em>Testing</em>"), "warning")
+            return ""
+    
+        @app.route("/test/")
+        def test():
+            messages = flask.get_flashed_messages()
+            assert list(messages) == [
+                "Hello World",
+                "Hello World",
+                Markup("<em>Testing</em>"),
+            ]
+            return ""
+    
+        @app.route("/test_with_categories/")
+        def test_with_categories():
+            messages = flask.get_flashed_messages(with_categories=True)
+            assert len(messages) == 3
+            assert list(messages) == [
+                ("message", "Hello World"),
+                ("error", "Hello World"),
+                ("warning", Markup("<em>Testing</em>")),
+            ]
+            return ""
+    
+        @app.route("/test_filter/")
+        def test_filter():
+            messages = flask.get_flashed_messages(
+                category_filter=["message"], with_categories=True
+            )
+            assert list(messages) == [("message", "Hello World")]
+            return ""
+    
+        @app.route("/test_filters/")
+        def test_filters():
+            messages = flask.get_flashed_messages(
+                category_filter=["message", "warning"], with_categories=True
+            )
+            assert list(messages) == [
+                ("message", "Hello World"),
+                ("warning", Markup("<em>Testing</em>")),
+            ]
+            return ""
+    
+        @app.route("/test_filters_without_returning_categories/")
+        def test_filters2():
+            messages = flask.get_flashed_messages(category_filter=["message", "warning"])
+            assert len(messages) == 2
+            assert messages[0] == "Hello World"
+            assert messages[1] == Markup("<em>Testing</em>")
+            return ""
+    
+        # Create new test client on each test to clean flashed messages.
+    
+        client = app.test_client()
+        client.get("/")
+>       client.get("/test_with_categories/")
+
+tests/test_basic.py:692: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:1162: in get
+    return self.open(*args, **kw)
+src/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:1116: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:988: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+/usr/local/lib/python3.10/site-packages/werkzeug/test.py:1264: in run_wsgi_app
+    app_rv = app(environ, start_response)
+src/flask/app.py:1625: in __call__
+    return self.wsgi_app(environ, start_response)
+src/flask/app.py:1600: in wsgi_app
+    response = self.handle_exception(ctx, e)
+src/flask/app.py:1597: in wsgi_app
+    response = self.full_dispatch_request(ctx)
+src/flask/app.py:1018: in full_dispatch_request
+    rv = self.handle_user_exception(ctx, e)
+src/flask/app.py:1016: in full_dispatch_request
+    rv = self.dispatch_request(ctx)
+src/flask/app.py:990: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @app.route("/test_with_categories/")
+    def test_with_categories():
+        messages = flask.get_flashed_messages(with_categories=True)
+>       assert len(messages) == 3
+E       AssertionError: assert 2 == 3
+E        +  where 2 = len([('message', 'Hello World'), ('warning', Markup('<em>Testing</em>'))])
+
+tests/test_basic.py:653: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_extended_flashing - AssertionError: assert 2...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.39s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Duplicate messages|duplicate messages|suppressed",
+  "path": "/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo",
+  "output_mode": "content",
+  "glob": "!tests/**",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```diff
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/case_metadata.json:436:    "tests/test_subclassing.py::test_suppressed_exception_logging",
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/case_metadata.json:519:  "patch": "diff --git a/examples/tutorial/flaskr/__init__.py b/examples/tutorial/flaskr/__init__.py\nindex ab96e71..80509cd 100644\n--- a/examples/tutorial/flaskr/__init__.py\n+++ b/examples/tutorial/flaskr/__init__.py\n@@ -11,6 +11,9 @@ def create_app(test_config=None):\n         SECRET_KEY=\"dev\",\n         # store the database in the instance folder\n         DATABASE=os.path.join(app.instance_path, \"flaskr.sqlite\"),\n+        # blog post content limits\n+        BLOG_MAX_TITLE_LENGTH=200,\n+        BLOG_MAX_BODY_LENGTH=10000,\n     )\n \n     if test_config is None:\ndiff --git a/examples/tutorial/flaskr/blog.py b/examples/tutorial/flaskr/blog.py\nindex be0d92c..b26bb66 100644\n--- a/examples/tutorial/flaskr/blog.py\n+++ b/examples/tutorial/flaskr/blog.py\n@@ -1,4 +1,5 @@\n from flask import Blueprint\n+from flask import current_app\n from flask import flash\n from flask import g\n from flask import redirect\n@@ -12,6 +13,39 @@ from .db import get_db\n \n bp = Blueprint(\"blog\", __name__)\n \n+#: Default limits for post content validation.\n+DEFAULT_MAX_TITLE_LENGTH = 200\n+DEFAULT_MAX_BODY_LENGTH = 10000\n+\n+\n+def validate_post_data(title, body):\n+    \"\"\"Validate post title and body against configured length limits.\n+\n+    Returns a list of validation error messages.  An empty list means\n+    the data is valid.\n+\n+    :param title: the post title to validate\n+    :param body: the post body to validate\n+    :return: list of error message strings\n+    \"\"\"\n+    errors = []\n+    max_title = current_app.config.get(\n+        \"BLOG_MAX_TITLE_LENGTH\", DEFAULT_MAX_TITLE_LENGTH\n+    )\n+    max_body = current_app.config.get(\n+        \"BLOG_MAX_BODY_LENGTH\", DEFAULT_MAX_BODY_LENGTH\n+    )\n+\n+    if not title:\n+        errors.append(\"Title is required.\")\n+    elif len(title) > max_title:\n+        errors.append(f\"Title must be {max_title} characters or fewer.\")\n+\n+    if body and len(body) > max_body:\n+        errors.append(f\"Body must be {max_body} characters or fewer.\")\n+\n+    return errors\n+\n \n @bp.route(\"/\")\n def index():\n@@ -64,13 +98,11 @@ def create():\n     if request.method == \"POST\":\n         title = request.form[\"title\"]\n         body = request.form[\"body\"]\n-        error = None\n-\n-        if not title:\n-            error = \"Title is required.\"\n+        errors = validate_post_data(title, body)\n \n-        if error is not None:\n-            flash(error)\n+        if errors:\n+            for error in errors:\n+                flash(error, \"error\")\n         else:\n             db = get_db()\n             db.execute(\n@@ -78,7 +110,11 @@ def create():\n                 (title, body, g.user[\"id\"]),\n             )\n             db.commit()\n-            return redirect(url_for(\"blog.index\"))\n+            return redirect(\n+                url_for(\"blog.index\"),\n+                message=\"Post created.\",\n+                message_category=\"success\",\n+            )\n \n     return render_template(\"blog/create.html\")\n \n@@ -92,20 +128,22 @@ def update(id):\n     if request.method == \"POST\":\n         title = request.form[\"title\"]\n         body = request.form[\"body\"]\n-        error = None\n-\n-        if not title:\n-            error = \"Title is required.\"\n+        errors = validate_post_data(title, body)\n \n-        if error is not None:\n-            flash(error)\n+        if errors:\n+            for error in errors:\n+                flash(error, \"error\")\n         else:\n             db = get_db()\n             db.execute(\n                 \"UPDATE post SET title = ?, body = ? WHERE id = ?\", (title, body, id)\n             )\n             db.commit()\n-            return redirect(url_for(\"blog.index\"))\n+            return redirect(\n+                url_for(\"blog.index\"),\n+                message=\"Post updated.\",\n+                message_category=\"success\",\n+            )\n \n     return render_template(\"blog/update.html\", post=post)\n \n@@ -122,4 +160,8 @@ def delete(id):\n     db = get_db()\n     db.execute(\"DELETE FROM post WHERE id = ?\", (id,))\n     db.commit()\n-    return redirect(url_for(\"blog.index\"))\n+    return redirect(\n+        url_for(\"blog.index\"),\n+        message=\"Post deleted.\",\n+        message_category=\"success\",\n+    )\ndiff --git a/src/flask/helpers.py b/src/flask/helpers.py\nindex fb7f6eb..89dc64e 100644\n--- a/src/flask/helpers.py\n+++ b/src/flask/helpers.py\n@@ -252,7 +252,11 @@ def url_for(\n \n \n def redirect(\n-    location: str, code: int = 303, Response: type[BaseResponse] | None = None\n+    location: str,\n+    code: int = 302,\n+    Response: type[BaseResponse] | None = None,\n+    message: str | None = None,\n+    message_category: str = \"message\",\n ) -> BaseResponse:\n     \"\"\"Create a redirect response object.\n \n@@ -264,14 +268,22 @@ def redirect(\n     :param code: The status code for the redirect.\n     :param Response: The response class to use. Not used when\n         ``current_app`` is active, which uses ``app.response_class``.\n+    :param message: An optional flash message to display after the\n+        redirect.  When provided, :func:`flash` is called before the\n+        redirect response is created.\n+    :param message_category: The category for the flash message.\n+        Defaults to ``\"message\"``.\n \n     .. versionchanged:: 3.2\n-        ``code`` defaults to ``303`` instead of ``302``.\n+        Added ``message`` and ``message_category`` parameters.\n \n     .. versionadded:: 2.2\n         Calls ``current_app.redirect`` if available instead of always\n         using Werkzeug's default ``redirect``.\n     \"\"\"\n+    if message is not None:\n+        flash(message, message_category)\n+\n     if (ctx := _cv_app.get(None)) is not None:\n         return ctx.app.redirect(location, code=code)\n \n@@ -328,6 +340,13 @@ def flash(message: str, category: str = \"message\") -> None:\n     flashed message from the session and to display it to the user,\n     the template has to call :func:`get_flashed_messages`.\n \n+    Duplicate messages (same text) within a single request are\n+    automatically suppressed so users do not see repeated notifications\n+    from double-submissions or redundant calls.\n+\n+    .. versionchanged:: 3.2\n+       Duplicate messages are now suppressed.\n+\n     .. versionchanged:: 0.3\n        `category` parameter added.\n \n@@ -346,7 +365,9 @@ def flash(message: str, category: str = \"message\") -> None:\n     # always in sync with the session object, which is not true for session\n     # implementations that use external storage for keeping their keys/values.\n     flashes = session.get(\"_flashes\", [])\n-    flashes.append((category, message))\n+    # Suppress duplicate messages to prevent repeated notifications.\n+    if message not in {msg for _, msg in flashes}:\n+        flashes.append((category, message))\n     session[\"_flashes\"] = flashes\n     app = current_app._get_current_object()\n     message_flashed.send(\n",
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:343:    Duplicate messages (same text) within a single request are
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:344:    automatically suppressed so users do not see repeated notifications
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:348:       Duplicate messages are now suppressed.
+/tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py:368:    # Suppress duplicate messages to prevent repeated notifications.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py\n@@\n-    Duplicate messages (same text) within a single request are\n-    automatically suppressed so users do not see repeated notifications\n-    from double-submissions or redundant calls.\n+    Duplicate messages (same category and text) within a single request\n+    are automatically suppressed so users do not see repeated\n+    notifications from double-submissions or redundant calls.\n@@\n-    # Suppress duplicate messages to prevent repeated notifications.\n-    if message not in {msg for _, msg in flashes}:\n+    # Suppress exact duplicates to prevent repeated notifications.\n+    if (category, message) not in flashes:\n         flashes.append((category, message))\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo/src/flask/helpers.py
+```
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+The fix is in; I’m rerunning the flash path now to make sure the regression is gone cleanly.
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `bash`
+
+**Re-run flashing regression test**
+
+$ docker exec bugbash-bdb1a187 bash -lc 'cd /repo && python3 -m pytest tests/test_basic.py::test_extended_flashing -xvs'
+
+<details>
+<summary>10 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_basic.py::test_extended_flashing PASSED
+
+============================== 1 passed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-bdb1a187 bash -lc 'cd /repo && python3 -m pytest -q'
+
+<details>
+<summary>9 lines</summary>
+
+```
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+............................................................s........... [ 58%]
+........................................................................ [ 73%]
+........................................................................ [ 87%]
+............................................................             [100%]
+491 passed, 1 skipped in 2.20s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-flask-flash_deduplication-logic_algorithm-e3c40cc6_goldeneye_lz7up159/repo && git --no-pager diff -- src/flask/helpers.py
+
+<details>
+<summary>27 lines</summary>
+
+```diff
+diff --git a/src/flask/helpers.py b/src/flask/helpers.py
+index 89dc64e..facdf12 100644
+--- a/src/flask/helpers.py
++++ b/src/flask/helpers.py
+@@ -340,9 +340,9 @@ def flash(message: str, category: str = "message") -> None:
+     flashed message from the session and to display it to the user,
+     the template has to call :func:`get_flashed_messages`.
+ 
+-    Duplicate messages (same text) within a single request are
+-    automatically suppressed so users do not see repeated notifications
+-    from double-submissions or redundant calls.
++    Duplicate messages (same category and text) within a single request
++    are automatically suppressed so users do not see repeated
++    notifications from double-submissions or redundant calls.
+ 
+     .. versionchanged:: 3.2
+        Duplicate messages are now suppressed.
+@@ -365,8 +365,8 @@ def flash(message: str, category: str = "message") -> None:
+     # always in sync with the session object, which is not true for session
+     # implementations that use external storage for keeping their keys/values.
+     flashes = session.get("_flashes", [])
+-    # Suppress duplicate messages to prevent repeated notifications.
+-    if message not in {msg for _, msg in flashes}:
++    # Suppress exact duplicates to prevent repeated notifications.
++    if (category, message) not in flashes:
+         flashes.append((category, message))
+     session["_flashes"] = flashes
+     app = current_app._get_current_object()
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/flask/helpers.py`: flash deduplication now only suppresses **exact duplicates** of the same `(category, message)` pair, so the same text can still be flashed under different categories and render separately.
+
+**Result:** the provided flashing regression passes again, and the full test suite is green (`491 passed, 1 skipped`).
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
